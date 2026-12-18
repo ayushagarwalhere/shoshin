@@ -78,6 +78,26 @@ body{font-family:"Segoe UI",system-ui,-apple-system,"Yu Gothic UI","Yu Gothic",M
 #preloader{background:rgba(72,52,67,.97)}
 @media(max-width:560px){.upload-card{left:auto;right:18px;width:calc(100% - 36px)}}
 </style>
+
+<style id="transparent-glass-tools">
+.upload-card{background:transparent;border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;max-height:calc(100svh - 42px);overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;transition:background .24s ease,border-color .24s ease,backdrop-filter .24s ease,box-shadow .24s ease}
+.upload-card::-webkit-scrollbar{display:none;width:0;height:0}
+.upload-card:hover,.upload-card:focus-within{background:rgba(250,246,240,.13);border-color:rgba(255,255,255,.30);backdrop-filter:blur(15px) saturate(1.12);-webkit-backdrop-filter:blur(15px) saturate(1.12);box-shadow:0 20px 60px rgba(24,15,26,.16)}
+.card-head strong{color:#fffaf5}.local{background:transparent;color:rgba(255,250,245,.78);padding:4px 0}
+.drop{background:transparent;border-color:rgba(255,255,255,.30);color:#fffaf5}
+.drop p,.fileline,.privacy{color:rgba(255,250,245,.78)}
+.drop:hover,.drop.drag{background:rgba(250,246,240,.13);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.upload-icon{background:transparent;color:#fffaf5;border:1px solid rgba(255,255,255,.28)}
+.change-summary{background:transparent;border-color:rgba(255,255,255,.27);color:#fffaf5}
+.change-summary p{color:rgba(255,250,245,.82)}
+.change-summary:hover{background:rgba(250,246,240,.12);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.tool{background:transparent;border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:#fffaf5;min-height:140px;padding:19px 18px;transition:background .24s ease,border-color .24s ease,backdrop-filter .24s ease,box-shadow .24s ease}
+.tool b{font-size:16px;line-height:1.35;color:#fffaf5}
+.tool small{font-size:12px;line-height:1.5;color:rgba(255,250,245,.78);margin-top:7px}
+.tool:hover,.tool.active{background:rgba(250,246,240,.16);border-color:rgba(255,255,255,.32);backdrop-filter:blur(14px) saturate(1.08);-webkit-backdrop-filter:blur(14px) saturate(1.08);box-shadow:0 12px 34px rgba(24,15,26,.20);transform:translateY(-2px)}
+.tool.active{background:rgba(255,240,244,.20)}
+@media(max-width:560px){.tool{min-height:128px;padding:15px 13px}.tool b{font-size:15px}.tool small{font-size:11px}}
+</style>
 </head>
 <body><div id="ambient-bg" aria-hidden="true"></div><canvas id="flowDots" aria-hidden="true"></canvas><div id="preloader" role="status" aria-label="Loading Shoshin"><div class="loader-content"><canvas id="horseLoader" width="192" height="112" aria-hidden="true"></canvas><span>Preparing your workspace</span></div></div><div class="shell">
   <header class="top"><a class="brand" href="#top" aria-label="Shoshin home"><img src="/assets/shoshin-logo.svg" alt="" class="brand-logo">shoshin</a></header>
@@ -89,6 +109,6 @@ body{font-family:"Segoe UI",system-ui,-apple-system,"Yu Gothic UI","Yu Gothic",M
   <section class="how" aria-labelledby="faq-title"><div class="section-title"><h2 id="faq-title">Simple answers before you start</h2></div><div class="steps"><div class="step"><b>Is Shoshin free?</b><p>Yes. Every tool on this page is free to use, with no account, subscription, or added watermark.</p></div><div class="step"><b>Do you upload my files?</b><p>No. PDF and image processing runs in your browser. The site loads processing libraries from a CDN, but your selected document stays on your device.</p></div><div class="step"><b>Will a file meet an application limit?</b><p>Check the current instructions from the exam, passport, or government form issuer. Photo dimensions and file-size limits vary; Shoshin does not certify compliance.</p></div></div></section>
   <nav class="seo-links" aria-label="PDF and image tools"><a href="/merge-pdf/">Merge PDF</a><a href="/compress-pdf/">Compress PDF</a><a href="/split-pdf/">Split PDF</a><a href="/remove-pdf-pages/">Remove PDF pages</a><a href="/sign-pdf/">Sign PDF</a><a href="/redact-pdf/">Redact PDF</a><a href="/ocr-pdf/">OCR scanned PDF</a><a href="/passport-photo-resizer/">Passport photo resizer</a><a href="/heic-to-jpg/">HEIC to JPG</a><a href="/images-to-pdf/">Images to PDF</a><a href="/pdf-to-images/">PDF to images</a><a href="/compare-pdfs/">Compare PDFs</a></nav></main>
   <footer><span class="footer-brand"><img src="/assets/shoshin-logo.svg" alt="" class="footer-logo">shoshin</span><span>Small tools for the big pile of paperwork.</span><span>© 2026 Shoshin</span></footer></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" defer></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script><script src="app.js?v=20261219-edit-pdf-text-v1" defer></script><script src="ambient.js?v=20261219-sakura-flow-v2" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" defer></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script><script src="app.js?v=20261219-transparent-tools-v1" defer></script><script src="ambient.js?v=20261219-sakura-flow-v2" defer></script>
 </body></html>
 
