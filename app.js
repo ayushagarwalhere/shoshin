@@ -46,3 +46,4 @@
     status.textContent='Done. Your result is ready.';
   }catch(e){status.textContent=e.message||'Could not process this file.'}finally{btn.disabled=false;btn.textContent='Process file'}}
 })();
+
