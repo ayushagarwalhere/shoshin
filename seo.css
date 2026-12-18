@@ -18,3 +18,9 @@ nav a,.eyebrow,.trust,.links a,footer{font-size:14px}
 .links a:hover{background:rgba(250,246,240,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 footer{border-color:rgba(255,255,255,.25)}
 @media(max-width:560px){nav a{font-size:14px}}
+
+
+/* Match the full-page soft-focus background used on the home page. */
+html{min-height:100%;background:#bd6684}
+body{position:relative;isolation:isolate;background:transparent}
+body:before{content:"";position:fixed;inset:-8%;z-index:-1;pointer-events:none;background:linear-gradient(120deg,rgba(43,25,39,.32),rgba(43,25,39,.18)),url('/assets/pink-fluid-bg.jpg') center center/100% 100% no-repeat;filter:blur(34px) saturate(1.1)}

@@ -108,6 +108,11 @@ body{font-family:"Segoe UI",system-ui,-apple-system,"Yu Gothic UI","Yu Gothic",M
 .hero p,.indian p{font-size:16px}
 @media(max-width:560px){.tool b{font-size:16px}.tool small,.drop p,.privacy,.local,.fileline,.eyebrow{font-size:14px}}
 </style>
+
+<style id="reference-blur-background">
+#ambient-bg{inset:-8%;background:#bd6684 url('/assets/pink-fluid-bg.jpg') center center/100% 100% no-repeat;filter:blur(34px) saturate(1.1)}
+#ambient-bg:before{display:none}
+</style>
 </head>
 <body><div id="ambient-bg" aria-hidden="true"></div><canvas id="flowDots" aria-hidden="true"></canvas><div id="preloader" role="status" aria-label="Loading Shoshin"><div class="loader-content"><canvas id="horseLoader" width="192" height="112" aria-hidden="true"></canvas><span>Preparing your workspace</span></div></div><div class="shell">
   <header class="top"><a class="brand" href="#top" aria-label="Shoshin home"><img src="/assets/shoshin-logo.svg" alt="" class="brand-logo">shoshin</a></header>
@@ -119,6 +124,6 @@ body{font-family:"Segoe UI",system-ui,-apple-system,"Yu Gothic UI","Yu Gothic",M
   <section class="how" aria-labelledby="faq-title"><div class="section-title"><h2 id="faq-title">Simple answers before you start</h2></div><div class="steps"><div class="step"><b>Is Shoshin free?</b><p>Yes. Every tool on this page is free to use, with no account, subscription, or added watermark.</p></div><div class="step"><b>Do you upload my files?</b><p>No. PDF and image processing runs in your browser. The site loads processing libraries from a CDN, but your selected document stays on your device.</p></div><div class="step"><b>Will a file meet an application limit?</b><p>Check the current instructions from the exam, passport, or government form issuer. Photo dimensions and file-size limits vary; Shoshin does not certify compliance.</p></div></div></section>
   <nav class="seo-links" aria-label="PDF and image tools"><a href="/merge-pdf/">Merge PDF</a><a href="/compress-pdf/">Compress PDF</a><a href="/split-pdf/">Split PDF</a><a href="/remove-pdf-pages/">Remove PDF pages</a><a href="/sign-pdf/">Sign PDF</a><a href="/redact-pdf/">Redact PDF</a><a href="/ocr-pdf/">OCR scanned PDF</a><a href="/passport-photo-resizer/">Passport photo resizer</a><a href="/heic-to-jpg/">HEIC to JPG</a><a href="/images-to-pdf/">Images to PDF</a><a href="/pdf-to-images/">PDF to images</a><a href="/compare-pdfs/">Compare PDFs</a></nav></main>
   <footer><span class="footer-brand"><img src="/assets/shoshin-logo.svg" alt="" class="footer-logo">shoshin</span><span>Small tools for the big pile of paperwork.</span><span>© 2026 Shoshin</span></footer></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" defer></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script><script src="app.js?v=20261219-transparent-tools-v1" defer></script><script src="ambient.js?v=20261219-sakura-flow-v2" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" defer></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script><script src="app.js?v=20261219-transparent-tools-v1" defer></script><script src="ambient.js?v=20261219-dot-size-blur-v3" defer></script>
 </body></html>
 

@@ -5,7 +5,7 @@
   const horseCanvas=document.getElementById("horseLoader"),hctx=horseCanvas.getContext("2d");
   const dots=document.getElementById("flowDots"),ctx=dots.getContext("2d");
   let W=0,H=0,D=1,cols=0,rows=0,start=performance.now(),maskRects=[];
-  const SP=17,MAXR=8.2,WORLD=2.3,SPEED=.035;
+  const SP=17,MAXR=4.1,WORLD=2.3,SPEED=.02;
   const blobs=[
     [.37,.62,.090,.150,1.0],[.45,.72,.090,.060,1.0],[.86,.60,.095,.110,1.0],
     [.18,.02,.075,.070,1.0],[.68,.45,.050,.045,.95],[.53,.98,.060,.050,1.0],
