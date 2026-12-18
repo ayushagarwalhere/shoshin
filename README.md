@@ -20,3 +20,6 @@ Secure redaction is deliberately disabled. PDF text extraction does not perform 
 
 The prototype includes a descriptive title and description, semantic headings, canonical URL, and social metadata. To compete for search results, deploy on a fast, crawlable domain and add a sitemap, robots.txt, structured data, and separate indexable landing pages for high-intent tasks (such as compress PDF, resize passport photo, and exam form photo size). Each page needs real, useful guidance on accepted dimensions and file limits; validate requirements against the specific issuing authority and keep them current. Search ranking cannot be guaranteed.
 
+
+
+GitHub Pages uses the Actions deployment source. The published site is available at https://ayushagarwalhere.github.io/shoshin/ after the first successful deployment.
