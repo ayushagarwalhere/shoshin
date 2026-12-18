@@ -98,6 +98,16 @@ body{font-family:"Segoe UI",system-ui,-apple-system,"Yu Gothic UI","Yu Gothic",M
 .tool.active{background:rgba(255,240,244,.20)}
 @media(max-width:560px){.tool{min-height:128px;padding:15px 13px}.tool b{font-size:15px}.tool small{font-size:11px}}
 </style>
+
+<style id="pink-full-bleed-and-readable-type">
+#ambient-bg{inset:0;background:#bd6684 url('/assets/pink-fluid-bg.jpg') center center/100% 100% no-repeat;filter:blur(2px)}
+#ambient-bg:before{inset:0;background:url('/assets/pink-fluid-bg.jpg') center center/100% 100% no-repeat;filter:blur(10px) saturate(.9);opacity:.18}
+#ambient-bg:after{background:linear-gradient(110deg,rgba(43,25,39,.40),rgba(58,34,50,.18) 55%,rgba(43,25,39,.32)),radial-gradient(ellipse at center,transparent 8%,rgba(38,22,35,.20) 100%)}
+.eyebrow,.local,.drop p,.drop b,.fileline,.privacy,.section-title p,.tool small,.chips span,.step p,footer,.seo-links a,#controls label,#controls input,#controls select,#controls textarea,#controls small,.hint,.sign-help,.photo-preview p,.photo-samples small,.change-summary p,.change-summary strong,.card-head strong,.process,.choose{font-size:14px}
+.drop b,.card-head strong{font-size:16px}.tool b{font-size:17px}
+.hero p,.indian p{font-size:16px}
+@media(max-width:560px){.tool b{font-size:16px}.tool small,.drop p,.privacy,.local,.fileline,.eyebrow{font-size:14px}}
+</style>
 </head>
 <body><div id="ambient-bg" aria-hidden="true"></div><canvas id="flowDots" aria-hidden="true"></canvas><div id="preloader" role="status" aria-label="Loading Shoshin"><div class="loader-content"><canvas id="horseLoader" width="192" height="112" aria-hidden="true"></canvas><span>Preparing your workspace</span></div></div><div class="shell">
   <header class="top"><a class="brand" href="#top" aria-label="Shoshin home"><img src="/assets/shoshin-logo.svg" alt="" class="brand-logo">shoshin</a></header>
