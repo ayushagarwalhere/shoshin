@@ -14,7 +14,7 @@
   const input = document.getElementById('file'), drop = document.getElementById('drop'), controls = document.getElementById('controls');
   const grid = document.getElementById('grid'), status = document.getElementById('fileline');
   const toolInputAccept = d => d[3] === 'pdf' ? '.pdf,application/pdf' : '.jpg,.jpeg,.png,.webp,.heic,image/*';
-  const pick = d => {
+  const pick = (d, openPicker = true) => {
     current = d; files = []; input.value = ''; input.multiple = d[4] === 'multiple'; input.accept = toolInputAccept(d);
     document.querySelectorAll('.tool').forEach(x => x.classList.toggle('active', x.dataset.name === d[1]));
     document.getElementById('selectedTool').textContent = d[1]; status.textContent = '';
@@ -28,9 +28,11 @@
     if (d[1] === 'Extract PDF text') controls.innerHTML = '<label>OCR language <select id="ocrLang"><option value="eng">English</option><option value="hin">Hindi</option><option value="eng+hin">English + Hindi</option></select></label><small>Recognizes scanned pages locally. Language data downloads on first use.</small><textarea id="textout" rows="5" readonly placeholder="Recognized text appears here"></textarea>';
     const go = document.createElement('button'); go.className='choose process'; go.textContent='Process file'; go.onclick=process; controls.append(go);
     if (d[1] === 'Extract PDF text' || d[1] === 'Compare documents') controls.insertAdjacentHTML('beforeend','<textarea id="textout" rows="5" readonly placeholder="Results appear here"></textarea>');
-    document.getElementById('file').click();
+    if(openPicker) document.getElementById('file').click();
   };
   definitions.forEach(d => { const el=document.createElement('article'); el.className='tool';el.tabIndex=0;el.dataset.name=d[1];el.innerHTML=`<div class="ico">${d[0]}</div><b>${d[1]}</b><small>${d[2]}</small>`;el.onclick=()=>pick(d);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(d)}};grid.append(el); });
+  const deepLinks={merge:'Merge PDFs',split:'Split PDF',compress:'Compress PDF',remove:'Remove pages','images-to-pdf':'Images to PDF','pdf-to-images':'PDF pages to images',signature:'Add a signature',redact:'Redact a PDF','photo-resize':'Resize passport photo','heic-to-jpg':'HEIC to JPG',ocr:'Extract PDF text',compare:'Compare documents'};
+  const requested=new URLSearchParams(location.search).get('tool');if(requested&&deepLinks[requested]){const target=definitions.find(d=>d[1]===deepLinks[requested]);if(target)pick(target,false)}
   document.getElementById('choose').onclick=()=>input.click(); input.onchange=()=>{files=[...input.files];status.textContent=files.map(f=>`${f.name} · ${(f.size/1048576).toFixed(2)} MB`).join(' + ');if(current[1]==='Redact a PDF')prepareRedactionPreview()};
   drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')};drop.ondragleave=()=>drop.classList.remove('drag');drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');files=[...e.dataTransfer.files];status.textContent=files.map(f=>f.name).join(' + ');if(current[1]==='Redact a PDF')prepareRedactionPreview()};
   const bytes = f => f.arrayBuffer();

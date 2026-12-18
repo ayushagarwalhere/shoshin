@@ -1,20 +1,18 @@
 # Shoshin
 
-Single-page, responsive browser-based PDF and image tools with an India-first use case.
+Free, responsive PDF and image tools hosted as a static site on Vercel. The app has no accounts, database, or file upload service. Processing happens in the visitor's browser.
 
-Open `index.html` directly in a modern browser. PDF processing uses PDF-Lib and PDF.js from CDN. Files stay on the user's device; there is no upload API, database, or sign-in. The GitHub Actions workflow publishes the static site to GitHub Pages on pushes to `main`.
+## Tools
 
-Implemented: merge PDFs, select pages into a new PDF, remove pages, convert images to PDF, render PDF pages to PNG, rasterize PDFs for smaller output, add typed signature text to the first page, resize photos, convert browser-readable images to JPG, compare selectable PDF text, OCR rendered PDF pages, and redact marked regions.
+Merge and split PDFs, remove pages, rasterize to reduce PDF size, convert JPG/PNG images to PDF, render PDF pages as PNGs, add typed signature text, flatten marked redactions, resize photos, convert browser-readable images to JPG, OCR pages in English or Hindi, and compare selectable PDF text.
 
-Redaction renders every PDF page to pixels and burns marked black boxes into those pixels before creating a new image-only PDF. This removes the original text and vector objects but lowers text quality and makes the result non-searchable; inspect the exported PDF before sharing it. OCR uses Tesseract.js in the browser, downloads language data when first used, and may be slow or inaccurate on low-quality scans. Text comparison does not compare layout or images. HEIC conversion depends on browser support. Compression rasterizes pages and may make text unselectable.
+## Processing and privacy
 
-## Processing architecture (no accounts or database)
+PDF-Lib handles PDF editing and generation, PDF.js renders pages, Canvas handles image conversion and redaction, and Tesseract.js performs OCR in a Web Worker. PDF and image contents stay in the browser. Processing libraries and OCR language files load from CDNs; the selected documents are not uploaded. The site uses no database or sign-in.
 
-The current implementation is a static, client-side processing engine. PDF-Lib handles PDF editing and generation, PDF.js renders PDFs, Canvas handles image conversion and irreversible raster redaction, and Tesseract.js performs OCR in a Web Worker. GitHub Pages serves only static files; uploaded files are read and processed locally and are never sent to a service. OCR downloads its engine and language data from a CDN, but document contents remain on the device.
+Some tools have limits: compression and redaction rasterize pages; signature text is placed on the first page; OCR returns text rather than a searchable PDF; comparison checks extracted text only; HEIC conversion depends on browser decoding support. Review output and the target form's requirements before using it.
 
-The browser downloads PDF libraries from CDN URLs. A production hardening pass should pin and self-host these dependencies, add worker-based processing and memory limits, and add tested HEIC support. Keep secure redaction disabled until the exported document is verified to remove the underlying content rather than visually covering it.
+## Hosting and SEO
 
-## SEO plan
-
-The prototype includes a descriptive title and description, semantic headings, canonical URL, and social metadata. To compete for search results, deploy on a fast, crawlable domain and add a sitemap, robots.txt, structured data, and separate indexable landing pages for high-intent tasks (such as compress PDF, resize passport photo, and exam form photo size). Each page needs real, useful guidance on accepted dimensions and file limits; validate requirements against the specific issuing authority and keep them current. Search ranking cannot be guaranteed.
+The GitHub repository is connected to Vercel and pushes to `main` deploy to production. The live canonical host is `https://shoshinpdfeditor.vercel.app/`. Static tool landing pages, `robots.txt`, `sitemap.xml`, canonical URLs, social metadata, semantic headings, internal links, and a custom favicon are included. Submit the sitemap in Google Search Console and Bing Webmaster Tools after verifying site ownership. Rankings depend on many factors and cannot be promised.
 
