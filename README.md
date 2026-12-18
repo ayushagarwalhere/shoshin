@@ -4,13 +4,17 @@ Free, responsive PDF and image tools hosted as a static site on Vercel. The app 
 
 ## Tools
 
-Merge and split PDFs, remove pages, rasterize to reduce PDF size, convert JPG/PNG images to PDF, render PDF pages as PNGs, add typed signature text, flatten marked redactions, resize photos, convert browser-readable images to JPG, OCR pages in English or Hindi, and compare selectable PDF text.
+Merge and split PDFs, remove, reorder and rotate pages, compress a PDF to a target size in KB, convert JPG/PNG/WebP/HEIC images to PDF, render PDF pages as PNGs, add typed signature text, flatten marked redactions, resize photos to exact pixels under a KB limit, convert HEIC and other images to JPG, OCR pages in English or Hindi, and compare selectable PDF text.
 
 ## Processing and privacy
 
 PDF-Lib handles PDF editing and generation, PDF.js renders pages, Canvas handles image conversion and redaction, and Tesseract.js performs OCR in a Web Worker. PDF and image contents stay in the browser. Processing libraries and OCR language files load from CDNs; the selected documents are not uploaded. The site uses no database or sign-in.
 
-Some tools have limits: compression and redaction rasterize pages; signatures are typed text or an image on one selected page and are not certificate-backed; OCR returns text rather than a searchable PDF; comparison checks extracted text only; HEIC conversion depends on browser decoding support. Review output and the target form's requirements before using it.
+Some tools have limits: compression and redaction rasterize pages; signatures are typed text or an image on one selected page and are not certificate-backed; OCR returns text rather than a searchable PDF; comparison checks extracted text only; HEIC conversion loads heic-to (LGPL-3.0) from a CDN when the browser cannot decode HEIC; password-protected PDFs are not supported. Review output and the target form's requirements before using it.
+
+## Tests
+
+`pip install playwright pymupdf pillow && playwright install chromium`, then `python tests/smoke.py`. It runs the tools in a real browser and checks the downloaded files.
 
 ## Hosting and SEO
 
