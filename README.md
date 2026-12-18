@@ -10,16 +10,11 @@ Secure redaction is deliberately disabled. PDF text extraction does not perform 
 
 ## Processing architecture (no accounts or database)
 
-- Keep the frontend static and serve it from GitHub Pages/CDN. Use browser-side processing (PDF-Lib, PDF.js, Canvas/Web Workers, and HEIC conversion WASM where needed) so private files can stay on the user's device.
-- For operations that need more memory or robust format support, use a stateless HTTPS processing API backed by short-lived object storage. The browser uploads directly using a signed URL; a job worker processes the file; the browser downloads the result with a short-lived signed URL.
-- Give each job a random ID, expire source and output objects quickly (for example, within 60 minutes), and avoid storing file contents or personal metadata in logs. No user table, signup, or durable document store.
-- Put file type/size limits, malware scanning, rate limits, timeouts, and automatic cleanup at the API boundary. Add batch processing as a paid tier later through expiring one-time checkout entitlements rather than user accounts.
-- Implement and verify sensitive operations such as redaction carefully. A visual overlay is not redaction: the output must permanently remove underlying text, annotations, and image pixels.
+The current implementation is a static, client-side processing engine. PDF-Lib handles PDF editing and generation, PDF.js renders and reads PDFs, and Canvas handles image conversion. GitHub Pages serves only static files; uploaded files are read and processed locally and are never sent to a service. This keeps the current release serverless and avoids storing documents or user records.
+
+The browser downloads PDF libraries from CDN URLs. A production hardening pass should pin and self-host these dependencies, add worker-based processing and memory limits, and add tested HEIC support. Keep secure redaction disabled until the exported document is verified to remove the underlying content rather than visually covering it.
 
 ## SEO plan
 
 The prototype includes a descriptive title and description, semantic headings, canonical URL, and social metadata. To compete for search results, deploy on a fast, crawlable domain and add a sitemap, robots.txt, structured data, and separate indexable landing pages for high-intent tasks (such as compress PDF, resize passport photo, and exam form photo size). Each page needs real, useful guidance on accepted dimensions and file limits; validate requirements against the specific issuing authority and keep them current. Search ranking cannot be guaranteed.
 
-
-
-GitHub Pages uses the Actions deployment source. The published site is available at https://ayushagarwalhere.github.io/shoshin/ after the first successful deployment.
