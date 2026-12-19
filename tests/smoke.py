@@ -1,5 +1,5 @@
 """Runs the tools in a real browser and checks the downloaded files. See README for setup."""
-import functools, http.server, io, os, pathlib, tempfile, threading, urllib.request, zipfile
+import base64, functools, http.server, io, os, pathlib, tempfile, threading, urllib.request, zipfile
 import pymupdf
 from PIL import Image, ImageDraw
 from playwright.sync_api import sync_playwright
@@ -19,7 +19,7 @@ def make_files():
         doc.new_page(width=595, height=842).insert_text((72, 100), f"Page {i + 1}", fontsize=24)
     doc.save(FX / "text.pdf")
     for name, method in (("locked", pymupdf.PDF_ENCRYPT_AES_256), ("aes128", pymupdf.PDF_ENCRYPT_AES_128), ("rc4", pymupdf.PDF_ENCRYPT_RC4_128)):
-        doc.save(FX / f"{name}.pdf", encryption=method, owner_pw="owner", user_pw="DAKS2007")
+        doc.save(FX / f"{name}.pdf", encryption=method, owner_pw="owner", user_pw="TEST1990")
     doc.save(FX / "restricted.pdf", encryption=pymupdf.PDF_ENCRYPT_AES_128, owner_pw="owner", user_pw="", permissions=0)
     noise = Image.effect_noise((620, 877), 60).convert("RGB").resize((1240, 1754))
     buf = io.BytesIO()
@@ -137,7 +137,7 @@ def main():
                     grey = image.convert("L")
                     assert grey.getpixel((2, 2)) > 245 and grey.getextrema()[0] < 110, (key, "background not cleaned")
         assert "Official notice" in page.inner_text("#presetNote")
-        strip = jpg(run("photo-resize", "noisy.jpg", {"stripName": "Daksh", "stripDate": "2026-12-19"}))
+        strip = jpg(run("photo-resize", "noisy.jpg", {"stripName": "Asha", "stripDate": "2026-12-19"}))
         assert strip.size == (413, 531) and strip.convert("L").getpixel((3, 525)) > 245
 
         # Scan: finds the tilted page, straightens it and lifts the shadow.
@@ -150,6 +150,38 @@ def main():
             assert min(pix.pixel(x, y)) > 225, ("desk or shadow left in scan", x, y, pix.pixel(x, y))
         assert max(pix.pixel(300, 130)) < 90, ("text lost", pix.pixel(300, 130))
         assert len(pdf(run("scan", "page.jpg photo.jpg", {"scanClean": "mono"}, wait="#fileline:has-text('2 photos ready')"))) == 2
+
+        # Phone cameras return one shot at a time: each photo adds a page, and one can be left out.
+        def add_photo(name, count):
+            page.set_input_files("#file", FX / name)
+            page.wait_for_selector(f"#fileline:has-text('{count} photo')", state="attached")
+
+        def scan_pages():
+            with page.expect_download() as download:
+                page.eval_on_selector(".process", "e => e.click()")
+            return len(pymupdf.open("pdf", pathlib.Path(download.value.path()).read_bytes()))
+
+        page.goto(url + "?tool=scan")
+        page.wait_for_selector(".process", state="attached")
+        add_photo("page.jpg", 1)
+        add_photo("photo.jpg", 2)
+        add_photo("my_sign.jpg", 3)
+        assert page.input_value("#scanPage") == "3" and scan_pages() == 3
+        page.select_option("#scanEdges", "skip")
+        assert "left out" in page.inner_text(".sign-help") and scan_pages() == 2
+
+        # Form Pack guesses from whole words and the class number, and leaves unclear names to the person.
+        page.goto(url + "?tool=form-pack")
+        page.wait_for_selector(".process", state="attached")
+        page.select_option("#packForm", "neet")
+        names = {
+            "class 12 marksheet.jpg": "", "XII marksheet.pdf": "", "12th_certificate.pdf": "", "marksheet.pdf": "", "marksheet 10-03-2024.pdf": "",
+            "class 10 marksheet.jpg": "class-10-marksheet", "10th_marksheet.pdf": "class-10-marksheet", "Class-X-Certificate.pdf": "class-10-certificate", "class10 and class12 marksheet.pdf": "",
+            "bright_photo.jpg": "photo", "copyright.jpg": "", "designer.jpg": "", "leftover.jpg": "", "my_sign.jpg": "signature", "father signature.jpg": "",
+            "left_thumb.jpg": "left-hand-impressions", "right hand fingers.jpg": "right-hand-impressions", "aadhaar.pdf": "address-proof", "photo.pdf": "", "IMG_20241012.jpg": ""}
+        page.set_input_files("#file", [{"name": n, "mimeType": "application/pdf" if n.endswith("pdf") else "image/jpeg", "buffer": n.encode()} for n in names])
+        guesses = dict(zip(names, page.eval_on_selector_all("#packFiles select", "all => all.map(e => e.value)")))
+        assert guesses == names, {n: (guesses[n], names[n]) for n in names if guesses[n] != names[n]}
 
         # Form Pack: fixes files, names them, and says what is missing.
         def pack(files, form):
@@ -164,6 +196,7 @@ def main():
         assert {"photo.jpg", "signature.jpg", "checklist.txt"} == set(archive.namelist()), archive.namelist()
         assert "FAIL page.jpg" in report and "FAIL Address proof: no file added" in report and "need attention" in status, report
         assert 10240 <= len(archive.read("signature.jpg")) <= 100000
+        assert "(from: photo.webp)" in report and "(from: my_sign.jpg)" in archive.read("checklist.txt").decode(), report
         archive, status, report = pack("photo.webp my_sign.jpg", "upsc")
         assert status.startswith("Done."), (status, report)
         print(report)
@@ -182,8 +215,8 @@ def main():
         assert [p.get_text().strip() for p in pdf(run("split", "text.pdf", {"range": "3, 1"}))] == ["Page 1", "Page 3"]
         assert len(pdf(run("remove", "text.pdf", {"range": "2"}))) == 2
         assert tuple(pdf(run("redact", "text.pdf"))[0].rect)[2:] == (595, 842)
-        assert "Daksh" in pdf(run("signature", "text.pdf", {"signature": "Daksh"}))[0].get_text()
-        assert pdf(run("signature", "text.pdf", {"signature": "दक्ष"}))[0].get_images()
+        assert "Asha" in pdf(run("signature", "text.pdf", {"signature": "Asha"}))[0].get_text()
+        assert pdf(run("signature", "text.pdf", {"signature": "आशा"}))[0].get_images()
         assert len(run("pdf-to-images", "text.pdf")[0]) == 3
         run("compare", "text.pdf text.pdf")
         assert "matches" in page.input_value("#textout")
@@ -192,15 +225,101 @@ def main():
 
         # Unlock: works with the right password for each common lock, and never without it.
         for name in ("locked", "aes128", "rc4"):
-            out = pdf(run("unlock", name + ".pdf", {"pdfPassword": "DAKS2007"}))
+            out = pdf(run("unlock", name + ".pdf", {"pdfPassword": "TEST1990"}))
             assert not out.needs_pass and [p.get_text().strip() for p in out] == ["Page 1", "Page 2", "Page 3"], name
-            result = run("unlock", name + ".pdf", {"pdfPassword": "daks2007"})
+            result = run("unlock", name + ".pdf", {"pdfPassword": "test1990"})
             assert not result[0] and "did not open" in result[1], (name, result[1])
             result = run("unlock", name + ".pdf")
             assert not result[0] and "Enter the password" in result[1], (name, result[1])
         assert not run("unlock", "restricted.pdf")[0]
         assert not run("unlock", "restricted.pdf", {"pdfPassword": "wrong"})[0]
         assert "not locked" in run("unlock", "text.pdf", {"pdfPassword": "x"})[1]
+
+        # Fill a form. The sample is built here and the results are read back with a different PDF library.
+        (FX / "form.pdf").write_bytes(base64.b64decode(page.evaluate("""async () => {
+            const doc = await PDFLib.PDFDocument.create(), first = doc.addPage([400, 500]), second = doc.addPage([400, 500]), form = doc.getForm();
+            const put = (field, x, y, width, height, on = first) => { field.addToPage(on, { x, y, width, height }); return field };
+            put(form.createTextField("name"), 50, 430, 200, 20); put(form.createTextField("hindi"), 50, 400, 200, 20);
+            const address = form.createTextField("address"); address.enableMultiline(); put(address, 50, 330, 200, 60);
+            put(form.createTextField("untouched"), 50, 300, 200, 20).setText("keep me");
+            put(form.createCheckBox("agree"), 50, 270, 15, 15); put(form.createCheckBox("clear"), 80, 270, 15, 15).check();
+            const group = form.createRadioGroup("gender"); ["F", "M", "X"].forEach((v, i) => group.addOptionToPage(v, first, { x: 50 + i * 30, y: 240, width: 15, height: 15 }));
+            const state = form.createDropdown("state"); state.addOptions(["Delhi", "Himachal Pradesh"]); put(state, 50, 200, 200, 20);
+            put(form.createTextField("page2"), 50, 400, 200, 20, second);
+            return doc.saveAsBase64()
+        }""")))
+
+        def open_form(name):
+            page.goto(url + "?tool=fill")
+            page.wait_for_selector(".process", state="attached")
+            page.evaluate("document.querySelector('#preloader')?.remove()")  # ambient.js normally hides it
+            page.set_input_files("#file", FX / name)
+            page.wait_for_function("/fields|write/.test(document.querySelector('.sign-help').textContent) && document.querySelector('#signCanvas').width > 0 && document.querySelector('#signStage > div')")
+
+        def finish():
+            with page.expect_download() as download:
+                page.eval_on_selector(".process", "e => e.click()")
+            return pymupdf.open("pdf", pathlib.Path(download.value.path()).read_bytes())
+
+        def dark(doc, number, box):
+            pix = doc[number].get_pixmap(dpi=144, clip=pymupdf.Rect(box), colorspace=pymupdf.csGRAY)
+            return sum(v < 120 for v in pix.samples)
+
+        open_form("form.pdf")
+        field = lambda name: f"#signStage [title='{name}']"
+        page.focus(field("name"))
+        page.set_viewport_size({"width": 1280, "height": 400})  # like a phone keyboard opening
+        page.wait_for_timeout(500)
+        assert page.evaluate("document.activeElement.title") == "name"
+        page.fill(field("name"), "Asha K")
+        page.fill(field("hindi"), "आशा")
+        page.fill(field("address"), "Hall 4\nHamirpur a long address that has to wrap over several lines in this small box to the LASTWORD")
+        page.check(field("agree"))
+        page.uncheck(field("clear"))
+        page.locator(field("gender")).nth(1).check()
+        page.select_option(field("state"), "Himachal Pradesh")
+        page.fill("#fillPage", "2")
+        page.locator("#fillPage").blur()
+        page.fill(field("page2"), "second")
+        page.fill("#fillPage", "1")
+        page.locator("#fillPage").blur()
+        page.wait_for_selector(field("name"))
+        assert page.input_value(field("name")) == "Asha K" and page.locator(field("gender")).nth(1).is_checked()
+        out = finish()
+        got = {w.field_name: w.field_value for w in out[0].widgets() if w.field_name != "gender"}
+        assert got == {"name": "Asha K", "hindi": "आशा", "address": got["address"], "untouched": "keep me", "agree": got["agree"], "clear": "Off", "state": "Himachal Pradesh"}, got
+        assert got["address"].split()[:3] == ["Hall", "4", "Hamirpur"] and got["agree"] not in ("Off", False, None), got
+        assert next(out[1].widgets()).field_value == "second"
+        text = out[0].get_text()
+        assert "Asha K" in text and "LASTWORD" in text and "Himachal" in text, text
+        assert dark(out, 0, (52, 82, 248, 98)) > 20, "Hindi answer is not visible"
+        marks = [dark(out, 0, (52 + i * 30, 247, 63 + i * 30, 258)) for i in range(3)]
+        assert marks[1] > marks[0] + 20 and marks[1] > marks[2] + 20, marks
+
+        # Typing on a page without fields, upright and rotated.
+        turned = pymupdf.open(FX / "text.pdf")
+        turned[0].set_rotation(90)
+        turned.save(FX / "turned.pdf")
+        for name in ("text.pdf", "turned.pdf"):
+            open_form(name)
+            assert "no form fields" in page.inner_text(".sign-help")
+            box = page.locator("#signStage > div").bounding_box()
+            page.locator("#signStage > div").click(position={"x": box["width"] * .5, "y": 150})
+            page.keyboard.type("Typed here")
+            page.locator("#signStage > div").click(position={"x": box["width"] * .5, "y": 220})
+            page.keyboard.type("₹ आशा")
+            out = finish()
+            hit = out[0].search_for("Typed here")
+            assert len(hit) == 1, (name, out[0].get_text())
+            spot = hit[0] * out[0].rotation_matrix
+            unit = out[0].rect.width / box["width"]
+            assert abs(spot.x0 - out[0].rect.width / 2) < 3 and abs((spot.y0 + spot.y1) / 2 - 150 * unit) < 5 and spot.width > spot.height, (name, spot, 150 * unit)
+            assert len(out[0].get_images()) == 1
+        assert "click the page" in run("fill", "text.pdf", wait="#signStage > div")[1]
+        page.goto(url + "?tool=fill")
+        page.wait_for_selector(".process", state="attached")
+        page.set_input_files("#file", FX / "locked.pdf")
+        page.wait_for_selector("#fileline:has-text('password-protected')")
 
         # Edit text.
         page.goto(url + "?tool=edit-text")
