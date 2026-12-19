@@ -1,5 +1,5 @@
 """Runs the tools in a real browser and checks the downloaded files. See README for setup."""
-import functools, http.server, io, os, pathlib, tempfile, threading, urllib.request
+import functools, http.server, io, os, pathlib, tempfile, threading, urllib.request, zipfile
 import pymupdf
 from PIL import Image, ImageDraw
 from playwright.sync_api import sync_playwright
@@ -38,6 +38,13 @@ def make_files():
     sign = Image.linear_gradient("L").rotate(90).resize((1600, 900)).point(lambda v: 110 + v * 110 // 255).convert("RGB")
     ImageDraw.Draw(sign).line([(500, 500), (650, 350), (760, 560), (900, 380), (1100, 480)], fill=(25, 25, 60), width=14)
     sign.save(FX / "my_sign.jpg", quality=90)
+    # A tilted page on a dark desk, darker towards one side. The page has a black bar near its top.
+    desk = Image.new("RGB", (1500, 2000), (60, 45, 40))
+    ImageDraw.Draw(desk).polygon([(260, 220), (1250, 330), (1180, 1760), (180, 1640)], fill=(235, 232, 225))
+    ImageDraw.Draw(desk).polygon([(400, 420), (1100, 498), (1096, 560), (396, 482)], fill=(20, 20, 20))
+    shade = Image.linear_gradient("L").rotate(90).resize(desk.size).point(lambda v: 130 + v * 125 // 255)
+    Image.composite(desk, Image.new("RGB", desk.size), shade).save(FX / "page.jpg", quality=92)
+    noise.save(FX / "class 10 marksheet.png")
     urllib.request.urlretrieve("https://raw.githubusercontent.com/strukturag/libheif/master/examples/example.heic", FX / "a.heic")
 
 
@@ -53,11 +60,13 @@ def main():
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
 
-        def run(tool, files, fields=None):
+        def run(tool, files, fields=None, wait=None):
             """Returns the downloads (as bytes) and the status line."""
             page.goto(url + "?tool=" + tool)
             page.wait_for_selector(".process", state="attached")
-            page.set_input_files("#file", [FX / f for f in files.split()])
+            page.set_input_files("#file", [FX / f.replace("|", " ") for f in files.split()])
+            if wait:
+                page.wait_for_selector(wait, state="attached")
             for key, value in (fields or {}).items():
                 tag = page.eval_on_selector("#" + key, "e => e.tagName")
                 (page.select_option if tag == "SELECT" else page.fill)("#" + key, value)
@@ -128,6 +137,37 @@ def main():
         assert "Official notice" in page.inner_text("#presetNote")
         strip = jpg(run("photo-resize", "noisy.jpg", {"stripName": "Daksh", "stripDate": "2026-12-19"}))
         assert strip.size == (413, 531) and strip.convert("L").getpixel((3, 525)) > 245
+
+        # Scan: finds the tilted page, straightens it and lifts the shadow.
+        result = run("scan", "page.jpg", {"targetKb": "200"}, wait="#fileline:has-text('ready')")
+        assert "edges found" in page.inner_text(".sign-help"), page.inner_text(".sign-help")
+        out = pdf(result)
+        assert len(out) == 1 and [round(v) for v in out[0].rect][2:] == [595, 842] and len(result[0][0]) <= 200000
+        pix = out[0].get_pixmap()
+        for x, y in ((20, 300), (575, 300), (20, 820), (575, 820), (300, 600)):
+            assert min(pix.pixel(x, y)) > 225, ("desk or shadow left in scan", x, y, pix.pixel(x, y))
+        assert max(pix.pixel(300, 130)) < 90, ("text lost", pix.pixel(300, 130))
+        assert len(pdf(run("scan", "page.jpg photo.jpg", {"scanClean": "mono"}, wait="#fileline:has-text('2 photos ready')"))) == 2
+
+        # Form Pack: fixes files, names them, and says what is missing.
+        def pack(files, form):
+            data, status = run("form-pack", files, {"packForm": form})
+            report = page.inner_text("#packReport")
+            assert len(data) == 1, (status, report)
+            archive = zipfile.ZipFile(io.BytesIO(data[0]))
+            assert archive.testzip() is None
+            return archive, status, report
+
+        archive, status, report = pack("photo.webp my_sign.jpg page.jpg", "neet")
+        assert {"photo.jpg", "signature.jpg", "checklist.txt"} == set(archive.namelist()), archive.namelist()
+        assert "FAIL page.jpg" in report and "FAIL Address proof: no file added" in report and "need attention" in status, report
+        assert 10240 <= len(archive.read("signature.jpg")) <= 100000
+        archive, status, report = pack("photo.webp my_sign.jpg", "upsc")
+        assert status.startswith("Done."), (status, report)
+        print(report)
+        archive, status, report = pack("class|10|marksheet.png text.pdf", "neet")
+        assert 51200 <= len(archive.read("class-10-marksheet.pdf")) <= 300000, report
+        assert len(pymupdf.open("pdf", archive.read("class-10-marksheet.pdf"))) == 1
 
         # Image formats.
         assert jpg(run("heic-to-jpg", "a.heic")).format == "JPEG"
