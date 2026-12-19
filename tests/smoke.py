@@ -55,7 +55,7 @@ def main():
     url = f"http://127.0.0.1:{server.server_port}/"
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
-        page = browser.new_page()
+        page = browser.new_context(service_workers="block").new_page()
         page.route("**/ambient.js*", lambda r: r.abort())  # decoration only, and slow without a GPU
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
@@ -209,6 +209,28 @@ def main():
         page.goto(url + "?tool=ocr")
         page.wait_for_selector(".process", state="attached")
         assert page.locator("#textout").count() == 1
+
+        # OCR, with every file served from this site.
+        outside = []
+        page.on("request", lambda q: outside.append(q.url) if q.url.startswith("http") and not q.url.startswith(url) else None)
+        run("ocr", "text.pdf")
+        assert "Page 2" in page.input_value("#textout").replace("--- Page 2 ---", ""), page.input_value("#textout")
+        assert not outside, outside
+
+        # Offline: after one visit the tools work with the network off.
+        context = browser.new_context()
+        page = context.new_page()
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(url)
+        page.evaluate("navigator.serviceWorker.ready")
+        page.wait_for_function("caches.open('shoshin-v1').then(c => c.match('/vendor/heic-to-1.6.7/heic-to.js')).then(Boolean)")
+        context.set_offline(True)
+        server.shutdown()
+        server.server_close()
+        assert len(pdf(run("merge", "text.pdf scan.pdf"))) == 6
+        assert len(run("pdf-to-images", "text.pdf")[0]) == 3
+        assert jpg(run("heic-to-jpg", "a.heic")).format == "JPEG"
+        assert run("form-pack", "photo.webp my_sign.jpg", {"packForm": "upsc"})[1].startswith("Done.")
 
         assert not errors, errors
         browser.close()

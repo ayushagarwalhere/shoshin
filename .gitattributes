@@ -1,0 +1,4 @@
+vendor/** -text
+*.gz binary
+*.ttf binary
+*.otf binary
