@@ -34,6 +34,10 @@ def make_files():
     exif[0x0112] = 6  # the camera was held sideways
     photo.save(FX / "photo.jpg", quality=95, exif=exif)
     noise.save(FX / "noisy.jpg", quality=95)
+    # A signature photographed on grey paper with a shadow across it.
+    sign = Image.linear_gradient("L").rotate(90).resize((1600, 900)).point(lambda v: 110 + v * 110 // 255).convert("RGB")
+    ImageDraw.Draw(sign).line([(500, 500), (650, 350), (760, 560), (900, 380), (1100, 480)], fill=(25, 25, 60), width=14)
+    sign.save(FX / "my_sign.jpg", quality=90)
     urllib.request.urlretrieve("https://raw.githubusercontent.com/strukturag/libheif/master/examples/example.heic", FX / "a.heic")
 
 
@@ -45,6 +49,7 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
         page = browser.new_page()
+        page.route("**/ambient.js*", lambda r: r.abort())  # decoration only, and slow without a GPU
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
 
@@ -102,6 +107,27 @@ def main():
         assert jpg(result).size == (413, 531) and len(result[0][0]) <= 30000, result[1]
         result = run("photo-resize", "noisy.jpg", {"maxKb": "1"})
         assert not result[0] and "at least" in result[1], result[1]
+
+        # Every form preset lands on its own pixel size and KB range.
+        page.goto(url)
+        page.wait_for_function("window.SHOSHIN_FORMS")
+        for form in page.evaluate("SHOSHIN_FORMS"):
+            assert form["source"].startswith("https://") and form["checked"], form["id"]
+            for spec in form["files"]:
+                if spec["kind"] == "pdf":
+                    continue
+                key = form["id"] + "/" + spec["id"]
+                source = "noisy.jpg" if spec["kind"] == "photo" else "my_sign.jpg"
+                result = run("photo-resize", source, {"preset": key})
+                image = jpg(result)
+                assert list(image.size) == spec["px"], key
+                assert spec["min"] * 1024 <= len(result[0][0]) <= spec["max"] * 1000, (key, len(result[0][0]))
+                if spec["kind"] != "photo":
+                    grey = image.convert("L")
+                    assert grey.getpixel((2, 2)) > 245 and grey.getextrema()[0] < 110, (key, "background not cleaned")
+        assert "Official notice" in page.inner_text("#presetNote")
+        strip = jpg(run("photo-resize", "noisy.jpg", {"stripName": "Daksh", "stripDate": "2026-12-19"}))
+        assert strip.size == (413, 531) and strip.convert("L").getpixel((3, 525)) > 245
 
         # Image formats.
         assert jpg(run("heic-to-jpg", "a.heic")).format == "JPEG"
