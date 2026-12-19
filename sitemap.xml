@@ -3,6 +3,7 @@
   <url><loc>https://shoshinpdfeditor.vercel.app/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>
   <url><loc>https://shoshinpdfeditor.vercel.app/exam-form-pack/</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://shoshinpdfeditor.vercel.app/scan-to-pdf/</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://shoshinpdfeditor.vercel.app/unlock-pdf/</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://shoshinpdfeditor.vercel.app/merge-pdf/</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://shoshinpdfeditor.vercel.app/compress-pdf/</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://shoshinpdfeditor.vercel.app/split-pdf/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>

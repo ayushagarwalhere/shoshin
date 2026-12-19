@@ -18,7 +18,9 @@ def make_files():
     for i in range(3):
         doc.new_page(width=595, height=842).insert_text((72, 100), f"Page {i + 1}", fontsize=24)
     doc.save(FX / "text.pdf")
-    doc.save(FX / "locked.pdf", encryption=pymupdf.PDF_ENCRYPT_AES_256, owner_pw="o", user_pw="u")
+    for name, method in (("locked", pymupdf.PDF_ENCRYPT_AES_256), ("aes128", pymupdf.PDF_ENCRYPT_AES_128), ("rc4", pymupdf.PDF_ENCRYPT_RC4_128)):
+        doc.save(FX / f"{name}.pdf", encryption=method, owner_pw="owner", user_pw="DAKS2007")
+    doc.save(FX / "restricted.pdf", encryption=pymupdf.PDF_ENCRYPT_AES_128, owner_pw="owner", user_pw="", permissions=0)
     noise = Image.effect_noise((620, 877), 60).convert("RGB").resize((1240, 1754))
     buf = io.BytesIO()
     noise.save(buf, "JPEG", quality=95)
@@ -188,6 +190,18 @@ def main():
         assert "password-protected" in run("split", "locked.pdf", {"range": "1"})[1]
         assert "needs a PDF" in run("split", "photo.webp")[1]
 
+        # Unlock: works with the right password for each common lock, and never without it.
+        for name in ("locked", "aes128", "rc4"):
+            out = pdf(run("unlock", name + ".pdf", {"pdfPassword": "DAKS2007"}))
+            assert not out.needs_pass and [p.get_text().strip() for p in out] == ["Page 1", "Page 2", "Page 3"], name
+            result = run("unlock", name + ".pdf", {"pdfPassword": "daks2007"})
+            assert not result[0] and "did not open" in result[1], (name, result[1])
+            result = run("unlock", name + ".pdf")
+            assert not result[0] and "Enter the password" in result[1], (name, result[1])
+        assert not run("unlock", "restricted.pdf")[0]
+        assert not run("unlock", "restricted.pdf", {"pdfPassword": "wrong"})[0]
+        assert "not locked" in run("unlock", "text.pdf", {"pdfPassword": "x"})[1]
+
         # Edit text.
         page.goto(url + "?tool=edit-text")
         page.set_input_files("#file", FX / "text.pdf")
@@ -223,7 +237,7 @@ def main():
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(url)
         page.evaluate("navigator.serviceWorker.ready")
-        page.wait_for_function("caches.open('shoshin-v1').then(c => c.match('/vendor/heic-to-1.6.7/heic-to.js')).then(Boolean)")
+        page.wait_for_function("caches.open('shoshin-v2').then(c => c.match('/vendor/heic-to-1.6.7/heic-to.js')).then(Boolean)")
         context.set_offline(True)
         server.shutdown()
         server.server_close()

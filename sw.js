@@ -1,8 +1,8 @@
 /* Keeps Shoshin working without a connection. Pages and scripts come from the network first, so updates show at once.
    Files in /vendor/ never change (their folder names carry the version), so they come from the cache first. */
-const CACHE = 'shoshin-v1';
+const CACHE = 'shoshin-v2';
 const SHELL = ['/', '/forms.js', '/imaging.js', '/app.js', '/ambient.js', '/assets/shoshin-logo.svg', '/assets/pink-fluid-bg.jpg',
-  '/vendor/pdf-lib-1.17.1/pdf-lib.min.js', '/vendor/pdfjs-3.11.174/pdf.min.js', '/vendor/pdfjs-3.11.174/pdf.worker.min.js', '/vendor/heic-to-1.6.7/heic-to.js'];
+  '/vendor/cantoo-pdf-lib-2.11.1/pdf-lib.min.js', '/vendor/pdfjs-3.11.174/pdf.min.js', '/vendor/pdfjs-3.11.174/pdf.worker.min.js', '/vendor/heic-to-1.6.7/heic-to.js'];
 
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil(caches.keys().then(names => Promise.all(names.filter(name => name !== CACHE).map(name => caches.delete(name)))).then(() => self.clients.claim())));
