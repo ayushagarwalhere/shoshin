@@ -18,6 +18,9 @@ def make_files():
     for i in range(3):
         doc.new_page(width=595, height=842).insert_text((72, 100), f"Page {i + 1}", fontsize=24)
     doc.save(FX / "text.pdf")
+    single = pymupdf.open()
+    single.new_page().insert_text((72, 100), "Single")
+    single.save(FX / "form1.pdf")
     for name, method in (("locked", pymupdf.PDF_ENCRYPT_AES_256), ("aes128", pymupdf.PDF_ENCRYPT_AES_128), ("rc4", pymupdf.PDF_ENCRYPT_RC4_128)):
         doc.save(FX / f"{name}.pdf", encryption=method, owner_pw="owner", user_pw="TEST1990")
     doc.save(FX / "restricted.pdf", encryption=pymupdf.PDF_ENCRYPT_AES_128, owner_pw="owner", user_pw="", permissions=0)
@@ -169,6 +172,24 @@ def main():
         assert page.input_value("#scanPage") == "3" and scan_pages() == 3
         page.select_option("#scanEdges", "skip")
         assert "left out" in page.inner_text(".sign-help") and scan_pages() == 2
+
+        # Merge and Images to PDF add up in the same way, in the order the files were added.
+        for tool, names, left in (("merge", ["text.pdf", "scan.pdf", "form1.pdf"], "scan.pdf"), ("images-to-pdf", ["page.jpg", "photo.webp", "my_sign.jpg"], "photo.webp")):
+            page.goto(url + "?tool=" + tool)
+            page.wait_for_selector(".process", state="attached")
+            for name in names + names[:1]:  # choosing a file twice does not add it twice
+                page.set_input_files("#file", FX / name)
+            labels = page.eval_on_selector_all("#fileList label", "all => all.map(e => e.firstChild.textContent)")
+            assert labels == [f"{n}. {name}" for n, name in enumerate(names, 1)], labels
+            everything = scan_pages()
+            page.locator("#fileList select").nth(1).select_option("skip")
+            assert (everything, scan_pages()) == ((7, 4) if tool == "merge" else (3, 2)), tool
+            page.set_input_files("#file", FX / names[0])
+            assert page.locator("#fileList select").nth(1).input_value() == "skip", "choice lost when adding files"
+        page.locator("#fileList select").nth(0).select_option("skip")
+        page.locator("#fileList select").nth(2).select_option("skip")
+        page.eval_on_selector(".process", "e => e.click()")
+        page.wait_for_selector("#fileline:has-text('Keep at least one')", state="attached")
 
         # Form Pack guesses from whole words and the class number, and leaves unclear names to the person.
         page.goto(url + "?tool=form-pack")
